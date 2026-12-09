@@ -2,6 +2,8 @@ package net.gobies.moreartifacts.init;
 
 import net.gobies.moreartifacts.MoreArtifacts;
 import net.gobies.moreartifacts.item.artifacts.DragonEyeItem;
+import net.gobies.moreartifacts.item.artifacts.GrimoireItem;
+import net.gobies.moreartifacts.item.misc.DemonSlayerItem;
 import net.gobies.moreartifacts.util.SoulUtil;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -24,12 +26,15 @@ public class MAProperties {
         ResourceLocation fire = new ResourceLocation(MoreArtifacts.MOD_ID, "fire");
         ResourceLocation ice = new ResourceLocation(MoreArtifacts.MOD_ID, "ice");
         ResourceLocation lightning = new ResourceLocation(MoreArtifacts.MOD_ID, "lightning");
+        ResourceLocation swordDrawn = new ResourceLocation(MoreArtifacts.MOD_ID, "sword_drawn");
+        ResourceLocation charged = new ResourceLocation(MoreArtifacts.MOD_ID, "charged");
         ResourceLocation soulStage = new ResourceLocation(MoreArtifacts.MOD_ID, "soul_stage");
 
         ItemProperties.register(MAItems.DragonEye.get(), fire, (stack, world, entity, seed) -> DragonEyeItem.isFireDragonEye(stack) ? 1.0f : 0.0f);
         ItemProperties.register(MAItems.DragonEye.get(), ice, (stack, world, entity, seed) -> DragonEyeItem.isIceDragonEye(stack) ? 1.0f : 0.0f);
         ItemProperties.register(MAItems.DragonEye.get(), lightning, (stack, world, entity, seed) -> DragonEyeItem.isLightningDragonEye(stack) ? 1.0f : 0.0f);
-
+        ItemProperties.register(MAItems.Grimoire.get(), swordDrawn, (stack, world, entity, seed) -> GrimoireItem.isSwordDrawn(stack) ? 1.0f : 0.0f);
+        ItemProperties.register(MAItems.DemonSlayer.get(), charged, (stack, world, entity, seed) -> DemonSlayerItem.isCharged(stack) ? 1.0f : 0.0f);
         for (Item soulItem : SoulUtil.SOULS) {
             ItemProperties.register(soulItem, soulStage, (stack, world, entity, seed) -> (float) SoulUtil.getSoulStage(stack));
         }

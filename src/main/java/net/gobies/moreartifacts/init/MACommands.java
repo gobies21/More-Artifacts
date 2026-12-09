@@ -5,6 +5,8 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.gobies.moreartifacts.MoreArtifacts;
+import net.gobies.moreartifacts.config.CommonConfig;
+import net.gobies.moreartifacts.data.GrimoireSaveData;
 import net.gobies.moreartifacts.helper.SoulAttributes;
 import net.gobies.moreartifacts.helper.SoulType;
 import net.gobies.moreartifacts.network.ManageRequests;
@@ -98,6 +100,23 @@ public class MACommands {
                                                     return 1;
                                                 })
                                         )
+                                )
+                        )
+                        .then(Commands.literal("grimoire")
+                                .then(Commands.literal("get")
+                                        .executes(ctx -> {
+                                            int count = GrimoireSaveData.get(ctx.getSource().getLevel()).getClaimedCount();
+                                            int max = CommonConfig.OLD_GRIMOIRE_MAX_COUNT.get();
+                                            ctx.getSource().sendSuccess(() -> Component.literal("Grimoires claimed: " + count + "/" + max), false);
+                                            return 1;
+                                        })
+                                )
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            GrimoireSaveData.get(ctx.getSource().getLevel()).reset();
+                                            ctx.getSource().sendSuccess(() -> Component.literal("Reset Grimoire claim count to 0"), true);
+                                            return 1;
+                                        })
                                 )
                         )
         );

@@ -34,6 +34,7 @@ public class PacketHandler {
         addNetworkMessage(AnnihilationStackSyncPacket.class, AnnihilationStackSyncPacket::encode, AnnihilationStackSyncPacket::new, AnnihilationStackSyncPacket::handle);
         addNetworkMessage(StormShockBindMessage.class, StormShockBindMessage::buffer, StormShockBindMessage::new, StormShockBindMessage::handle);
         addNetworkMessage(StormShockPacket.class, StormShockPacket::encode, StormShockPacket::new, StormShockPacket::handle);
+        addNetworkMessage(SummonSwordBindMessage.class, SummonSwordBindMessage::buffer, SummonSwordBindMessage::new, SummonSwordBindMessage::handle);
     }
 
     public static <T> void addNetworkMessage(Class<T> messageType, BiConsumer<T, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, T> decoder, BiConsumer<T, Supplier<NetworkEvent.Context>> messageConsumer) {

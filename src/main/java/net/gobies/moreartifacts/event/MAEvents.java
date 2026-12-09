@@ -13,6 +13,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -36,7 +37,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,13 +51,13 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.event.CommandEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.*;
-import net.minecraftforge.event.entity.player.CriticalHitEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
+import net.minecraftforge.event.entity.player.*;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -118,7 +123,7 @@ public class MAEvents {
                 AnkhShieldItem.additionalEffectImmunity(event);
             }
             if (CurioHandler.isCurioEquipped(player, MAItems.VenomStone.get())) {
-                MAUtils.makeEffectImmune(event, MobEffects.POISON);
+                MAUtils.makeEffectImmune(event, MobEffects.POISON, MAEffects.Virulent.get());
             }
             if (CurioHandler.isCurioEquipped(player, MAItems.DecayStone.get())) {
                 MAUtils.makeEffectImmune(event, MobEffects.WITHER);
@@ -275,11 +280,12 @@ public class MAEvents {
         if (ModLoadedUtil.isApothecaryLoaded()) return;
         if (event.getEntity() instanceof Player player) {
             int ballonCount = CurioHandler.getCurioCount(player, MAItems.Balloon.get());
-            for (int i = 0; i < ballonCount; i++) {
-                player.setDeltaMovement(player.getDeltaMovement().add(0, 0.15, 0));
+            if (ballonCount > 0) {
+                player.setDeltaMovement(player.getDeltaMovement().add(0, (0.15 * ballonCount), 0));
             }
-            if (CurioHandler.isCurioEquipped(player, MAItems.HighJumpers.get())) {
-                player.setDeltaMovement(player.getDeltaMovement().add(0, 0.15, 0));
+            int highJumpersCount = CurioHandler.getCurioCount(player, MAItems.HighJumpers.get());
+            if (highJumpersCount > 0) {
+                player.setDeltaMovement(player.getDeltaMovement().add(0, (0.15 * highJumpersCount), 0));
             }
         }
     }
@@ -289,11 +295,12 @@ public class MAEvents {
         if (ModLoadedUtil.isApothecaryLoaded()) return;
         if (event.getEntity() instanceof Player player) {
             int balloonCount = CurioHandler.getCurioCount(player, MAItems.Balloon.get());
-            for (int i = 0; i < balloonCount; i++) {
-                event.setDistance(event.getDistance() * 0.8f);
+            if (balloonCount > 0) {
+                event.setDistance(event.getDistance() * (float) Math.pow(0.8, balloonCount));
             }
-            if (CurioHandler.isCurioEquipped(player, MAItems.HighJumpers.get())) {
-                event.setDistance(event.getDistance() * 0.8f);
+            int highJumperCount = CurioHandler.getCurioCount(player, MAItems.HighJumpers.get());
+            if (highJumperCount > 0) {
+                event.setDistance(event.getDistance() * (float) Math.pow(0.8, highJumperCount));
             }
         }
     }
@@ -485,14 +492,14 @@ public class MAEvents {
         }
         if (CurioHandler.isCurioEquipped(livingEntity, MAItems.GuardianThornNecklace.get()) && !event.isCanceled()) {
             if (sourceEntity instanceof LivingEntity attacker && damageSource.getEntity() != null) {
-                DamageSource thornsDamage = damageSource.getEntity().damageSources().thorns(livingEntity);
+                DamageSource thornsDamage = new DamageSource(livingEntity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.THORNS), livingEntity, livingEntity);
                 int damageReflect = CommonConfig.GUARDIAN_THORN_NECKLACE_THORNS.get();
                 attacker.hurt(thornsDamage, damageReflect);
             }
         }
         if (!(sourceEntity instanceof LivingEntity attacker)) return;
         int cursedDollCount = CurioHandler.getCurioCount(attacker, MAItems.CursedDoll.get());
-        for (int i = 0; i < cursedDollCount; i++) {
+        if (cursedDollCount > 0) {
             double curseChance = CommonConfig.CURSED_DOLL_CHANCE.get() * cursedDollCount;
             if (attacker instanceof Player player && LuckHelper.roll(player, curseChance, CommonConfig.CURSED_DOLL_LUCK_FACTOR.get())) {
                 Level level = livingEntity.level();
@@ -582,7 +589,8 @@ public class MAEvents {
 
         if (event.getEntity() instanceof ServerPlayer player) {
             if (!CurioHandler.isCurioEquipped(player, MAItems.BrokenHeart.get())) return;
-            if (player.getMainHandItem().is(Items.TOTEM_OF_UNDYING) || player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) return;
+            if (player.getMainHandItem().is(Items.TOTEM_OF_UNDYING) || player.getOffhandItem().is(Items.TOTEM_OF_UNDYING))
+                return;
 
             DamageSource source = event.getSource();
             if (source.is(DamageTypes.FELL_OUT_OF_WORLD)) return;
@@ -765,6 +773,79 @@ public class MAEvents {
 
     private static void triggerDodge(DodgeProperties.DodgeDirection direction) {
         PacketHandler.sendToServer(new DodgePacket(direction));
+    }
+
+    @SubscribeEvent
+    public void onItemToss(ItemTossEvent event) {
+        ItemStack tossed = event.getEntity().getItem();
+        Player player = event.getPlayer();
+
+        if (tossed.is(MAItems.DemonSlayer.get())) {
+            event.setCanceled(true);
+            if (!player.getInventory().add(tossed)) {
+                ItemStack grimoire = CurioHandler.getEquippedCurio(player, MAItems.Grimoire.get());
+                if (!grimoire.isEmpty()) {
+                    GrimoireItem.storeSwordStack(tossed, grimoire.getOrCreateTag());
+                }
+            }
+        } else if (tossed.is(MAItems.Grimoire.get()) && GrimoireItem.isSwordDrawn(tossed)) {
+            Inventory inv = player.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack stack = inv.getItem(i);
+                if (stack.is(MAItems.DemonSlayer.get())) {
+                    GrimoireItem.storeSwordStack(stack, tossed.getOrCreateTag());
+                    inv.setItem(i, ItemStack.EMPTY);
+                    break;
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onEntityInteract(PlayerInteractEvent event) {
+        Entity target;
+        if (event instanceof PlayerInteractEvent.EntityInteract interact) {
+            target = interact.getTarget();
+        } else if (event instanceof PlayerInteractEvent.EntityInteractSpecific specific) {
+            target = specific.getTarget();
+        } else {
+            return;
+        }
+
+        Player player = event.getEntity();
+        if (!player.getMainHandItem().is(MAItems.DemonSlayer.get()) && !player.getOffhandItem().is(MAItems.DemonSlayer.get())) {
+            return;
+        }
+
+        if (target instanceof ItemFrame || target instanceof ArmorStand || target.getCapability(ForgeCapabilities.ITEM_HANDLER).isPresent()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public void onLivingDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        ItemStack swordDrop = ItemStack.EMPTY;
+        ItemStack grimoireDrop = ItemStack.EMPTY;
+
+        for (ItemEntity drop : event.getDrops()) {
+            ItemStack item = drop.getItem();
+            if (item.is(MAItems.DemonSlayer.get())) {
+                swordDrop = item;
+            } else if (GrimoireItem.isSwordDrawn(item)) {
+                grimoireDrop = item;
+            }
+        }
+
+        if (grimoireDrop.isEmpty() && CommonConfig.OLD_GRIMOIRE_PERSISTS.get()) {
+            grimoireDrop = CurioHandler.getEquippedCurio(player, MAItems.Grimoire.get());
+        }
+
+        if (!swordDrop.isEmpty() && !grimoireDrop.isEmpty()) {
+            GrimoireItem.storeSwordStack(swordDrop, grimoireDrop.getOrCreateTag());
+            event.getDrops().removeIf(drop -> drop.getItem().is(MAItems.DemonSlayer.get()));
+        }
     }
 
     // TODO: Mobs spawning with curios rarely

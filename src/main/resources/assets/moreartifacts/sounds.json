@@ -1,6 +1,6 @@
 {
   "cursed": {
-    "subtitle": "subtitles.cursed",
+    "subtitle": "moreartifacts.subtitles.cursed",
     "sounds": [
       {
         "name": "moreartifacts:cursed",
@@ -9,7 +9,7 @@
     ]
   },
   "storm_shock": {
-    "subtitle": "subtitles.storm_shock",
+    "subtitle": "moreartifacts.subtitles.storm_shock",
     "sounds": [
       {
         "name": "moreartifacts:storm_shock",
@@ -18,7 +18,7 @@
     ]
   },
   "mana_shield_hurt": {
-    "subtitle": "subtitles.mana_shield_hurt",
+    "subtitle": "moreartifacts.subtitles.mana_shield_hurt",
     "sounds": [
       {
         "name": "moreartifacts:mana_shield_hurt",
@@ -27,7 +27,7 @@
     ]
   },
   "mana_shield_break": {
-    "subtitle": "subtitles.mana_shield_break",
+    "subtitle": "moreartifacts.subtitles.mana_shield_break",
     "sounds": [
       {
         "name": "moreartifacts:mana_shield_break",
@@ -36,7 +36,7 @@
     ]
   },
   "mana_shield_enabled": {
-    "subtitle": "subtitles.mana_shield_enabled",
+    "subtitle": "moreartifacts.subtitles.mana_shield_enabled",
     "sounds": [
       {
         "name": "moreartifacts:mana_shield_enabled",
@@ -45,7 +45,7 @@
     ]
   },
   "mana_shield_disabled": {
-    "subtitle": "subtitles.mana_shield_disabled",
+    "subtitle": "moreartifacts.subtitles.mana_shield_disabled",
     "sounds": [
       {
         "name": "moreartifacts:mana_shield_disabled",
@@ -54,7 +54,7 @@
     ]
   },
   "annihilation_hit": {
-    "subtitle": "subtitles.annihilation_hit",
+    "subtitle": "moreartifacts.subtitles.annihilation_hit",
     "sounds": [
       {
         "name": "moreartifacts:annihilation_hit",
@@ -63,10 +63,46 @@
     ]
   },
   "annihilation_stack": {
-    "subtitle": "subtitles.annihilation_stack",
+    "subtitle": "moreartifacts.subtitles.annihilation_stack",
     "sounds": [
       {
         "name": "moreartifacts:annihilation_stack",
+        "stream": false
+      }
+    ]
+  },
+  "demonic_charge": {
+    "subtitle": "moreartifacts.subtitles.demonic_charge",
+    "sounds": [
+      {
+        "name": "moreartifacts:demonic_charge",
+        "stream": false
+      }
+    ]
+  },
+  "demonic_slash": {
+    "subtitle": "moreartifacts.subtitles.demonic_slash",
+    "sounds": [
+      {
+        "name": "moreartifacts:demonic_slash",
+        "stream": false
+      }
+    ]
+  },
+  "demon_sword_drawn": {
+    "subtitle": "moreartifacts.subtitles.demon_sword_drawn",
+    "sounds": [
+      {
+        "name": "moreartifacts:demon_sword_drawn",
+        "stream": false
+      }
+    ]
+  },
+  "demon_sword_store": {
+    "subtitle": "moreartifacts.subtitles.demon_sword_store",
+    "sounds": [
+      {
+        "name": "moreartifacts:demon_sword_store",
         "stream": false
       }
     ]

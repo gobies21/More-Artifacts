@@ -24,11 +24,11 @@ public class CooldownHandler {
     }
 
     // Check ready
-    public static boolean isReady(Player player, String artifactId, double cooldown) {
+    public static boolean isReady(Player player, String artifactId, double cooldownSeconds) {
         long currentTime = player.level().getGameTime();
         Map<String, Long> playerCooldowns = cooldownMap.getOrDefault(player.getUUID(), new HashMap<>());
         long lastTime = playerCooldowns.getOrDefault(artifactId, 0L);
-        return (currentTime - lastTime) >= (cooldown * 20);
+        return (currentTime - lastTime) >= (cooldownSeconds * 20);
     }
 
     public static void clearMaps(UUID uuid) {

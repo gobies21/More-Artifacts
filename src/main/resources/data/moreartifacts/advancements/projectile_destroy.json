@@ -1,0 +1,24 @@
+{
+  "parent": "moreartifacts:cursed_enchant",
+  "display": {
+    "icon": {
+      "item": "moreartifacts:demon_slayer"
+    },
+    "title": "Black Slash",
+    "description": "Destroy a projectile with a demonic slash",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "projectile_destroy": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "projectile_destroy"
+    ]
+  ]
+}

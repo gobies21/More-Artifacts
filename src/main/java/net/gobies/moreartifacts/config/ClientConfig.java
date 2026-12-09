@@ -6,7 +6,6 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = MoreArtifacts.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ClientConfig {
-    private static final String FILENAME = "moreartifacts-client.toml";
 
     public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
     public static final ForgeConfigSpec SPEC;
@@ -22,6 +21,7 @@ public class ClientConfig {
     public static ForgeConfigSpec.ConfigValue<Boolean> DODGE_OVERLAY;
     public static ForgeConfigSpec.ConfigValue<Boolean> DOUBLE_TAP_DODGE;
     public static ForgeConfigSpec.ConfigValue<Boolean> SOUL_OVERLAY;
+
     public static ForgeConfigSpec.ConfigValue<Boolean> ENABLE_CURIO_HUD;
     public static ForgeConfigSpec.ConfigValue<Boolean> RENDER_VERTICALLY;
     public static ForgeConfigSpec.ConfigValue<Boolean> FLIP_RENDER_ORDER;
@@ -29,6 +29,7 @@ public class ClientConfig {
     public static ForgeConfigSpec.ConfigValue<Integer> OFFSET_X;
     public static ForgeConfigSpec.ConfigValue<Integer> OFFSET_Y;
     public static ForgeConfigSpec.ConfigValue<Integer> CURIO_SPACING;
+    public static ForgeConfigSpec.ConfigValue<Integer> CURIOS_PER_ROW;
     public static ForgeConfigSpec.ConfigValue<Double> HUD_SCALE;
 
     static {
@@ -44,13 +45,14 @@ public class ClientConfig {
         DOUBLE_TAP_DODGE = BUILDER.comment("Enable double tapping movement keys to dodge").define("Double_Tap_Dodge", false);
         SOUL_OVERLAY = BUILDER.comment("Enable the soul overlay rendering").define("Soul_Overlay", true);
         BUILDER.push("Curio_Hud");
-        ENABLE_CURIO_HUD = BUILDER.comment("Enable curios rendering on the screen based on whats equipped (WIP)").define("Enable_Curio_Hud", false);
+        ENABLE_CURIO_HUD = BUILDER.comment("Enable curios rendering on the screen based on whats equipped").define("Enable_Curio_Hud", false);
         RENDER_VERTICALLY = BUILDER.comment("Should curios render vertically instead of horizontally").define("Render_Vertically", false);
         FLIP_RENDER_ORDER = BUILDER.comment("Should the render order be flipped, so that head slot items render at the opposite side").define("Flip_Render_Order", false);
         MAX_CURIOS = BUILDER.comment("Max curios that can be rendered from this overlay").defineInRange("Max_Curios", 8, 1, 32);
         OFFSET_X = BUILDER.comment("X Offset for the overlay").define("Offset_X", 0);
         OFFSET_Y = BUILDER.comment("Y Offset for the overlay").define("Offset_Y", 0);
         CURIO_SPACING = BUILDER.comment("How many pixels are each curio separated by").define("Spacing", 18);
+        CURIOS_PER_ROW = BUILDER.comment("How many curios render in each row").define("Curios_Per_Row", 8);
         HUD_SCALE = BUILDER.comment("scale of all the curio items rendered").define("Hud_Scale", 1.0);
         BUILDER.pop();
 

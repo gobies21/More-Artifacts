@@ -20,6 +20,7 @@ public class HolyMantleOverlay {
 
     private static final ResourceLocation ICON = new ResourceLocation("moreartifacts", "textures/gui/holy_mantle.png");
     private static final String ARTIFACT_ID = "holy_mantle";
+    private static boolean hasHolyMantle = false;
 
     @SubscribeEvent
     public static void onRenderOverlay(RenderGuiOverlayEvent.Post event) {
@@ -29,7 +30,10 @@ public class HolyMantleOverlay {
         Player player = mc.player;
         if (player == null || player.isCreative() || player.isSpectator()) return;
 
-        if (!CurioHandler.isCurioEquipped(player, MAItems.HolyMantle.get())) return;
+        if (player.tickCount % 5 == 0) {
+            hasHolyMantle = CurioHandler.isCurioEquipped(player, MAItems.HolyMantle.get());
+        }
+        if (!hasHolyMantle) return;
 
         double cooldown = CommonConfig.HOLY_MANTLE_COOLDOWN.get();
         if (CooldownHandler.isReady(player, ARTIFACT_ID, cooldown)) {

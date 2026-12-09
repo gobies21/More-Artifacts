@@ -90,11 +90,11 @@ public class SoulUtil {
     public static void evolveSoul(ItemStack stack, Player player) {
         if (!SOULS.contains(stack.getItem())) return;
         CompoundTag nbt = stack.getOrCreateTag();
-        int currentLevel = getSoulStage(stack);
+        int currentStage = getSoulStage(stack);
 
-        if (currentLevel < 4) {
-            nbt.putInt(STAGE, currentLevel + 1);
-        } else if (currentLevel == 4) {
+        if (currentStage < 4) {
+            nbt.putInt(STAGE, currentStage + 1);
+        } else if (currentStage == 4) {
             String soulType = getSoul(stack.getItem());
             player.getPersistentData().putString(SOUL_KEY, soulType);
             if (player instanceof ServerPlayer serverPlayer) {

@@ -1,5 +1,7 @@
 package net.gobies.moreartifacts.client;
 
+import net.gobies.moreartifacts.entity.projectile.DemonicSlashRenderer;
+import net.gobies.moreartifacts.init.MAEntities;
 import net.gobies.moreartifacts.init.MAModels;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -23,9 +25,14 @@ public class ClientUtil {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(ClientUtil::addPlayerLayers);
+        modBus.addListener(ClientUtil::setupEntityRenderers);
     }
 
     private static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         MAModels.addPlayerLayers(event);
+    }
+
+    private static void setupEntityRenderers(final EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(MAEntities.DemonicSlash.get(), DemonicSlashRenderer::new);
     }
 }

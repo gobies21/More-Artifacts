@@ -285,6 +285,16 @@ public class CommonConfig {
     public static ForgeConfigSpec.ConfigValue<Double> ROGUE_BELT_SNEAK_SPEED;
 
     public static ForgeConfigSpec.ConfigValue<Double> BROKEN_HEART_DAMAGE_INCREASE;
+    public static ForgeConfigSpec.ConfigValue<Double> BROKEN_HEART_DAMAGE_CAP;
+
+    public static ForgeConfigSpec.ConfigValue<Integer> OLD_GRIMOIRE_MAX_COUNT;
+    public static ForgeConfigSpec.ConfigValue<Boolean> OLD_GRIMOIRE_PERSISTS;
+    public static ForgeConfigSpec.ConfigValue<Double> OLD_GRIMOIRE_ATTACK_DAMAGE;
+
+    public static ForgeConfigSpec.ConfigValue<Double> DEMON_SLAYER_ATTACK_DAMAGE;
+    public static ForgeConfigSpec.ConfigValue<Double> DEMON_SLAYER_ATTACK_SPEED;
+    public static ForgeConfigSpec.ConfigValue<Double> DEMON_SLAYER_ENTITY_REACH;
+    public static ForgeConfigSpec.ConfigValue<Double> DEMON_SLAYER_REMOVE_EFFECT_CHANCE;
 
     public static ForgeConfigSpec.ConfigValue<Boolean> PHANTOM_THREAD_HEAD;
     public static ForgeConfigSpec.ConfigValue<Boolean> PHANTOM_THREAD_CHEST;
@@ -353,6 +363,9 @@ public class CommonConfig {
     public static ForgeConfigSpec.ConfigValue<Double> HOLY_MANTLE_TRADE_CHANCE;
 
     public static ForgeConfigSpec.ConfigValue<Double> STEALTH_MANUAL_TRADE_CHANCE;
+
+    public static ForgeConfigSpec.ConfigValue<Double> OLD_GRIMOIRE_ROLL_CHANCE;
+    public static ForgeConfigSpec.ConfigValue<Double> OLD_GRIMOIRE_LUCK_FACTOR;
 
     /*
     // General
@@ -489,6 +502,7 @@ public class CommonConfig {
 
         BUILDER.push("Broken_Heart");
         BROKEN_HEART_DAMAGE_INCREASE = BUILDER.comment("Damage increase for each broken heart the player has").define("Damage_Increase", 1.025);
+        BROKEN_HEART_DAMAGE_CAP = BUILDER.comment("Maximum amount of damage broken hearts can give in percentage").define("Damage_Cap", 1.0);
         BUILDER.pop();
 
         BUILDER.push("Cursed_Doll");
@@ -736,6 +750,19 @@ public class CommonConfig {
         SKULL_FIRE_DAMAGE_REDUCTION = BUILDER.comment("Fire damage reduction in percentage").define("Fire_Damage_Reduction", 0.50);
         BUILDER.pop();
 
+        BUILDER.push("Old_Grimoire");
+        OLD_GRIMOIRE_MAX_COUNT = BUILDER.comment("Maximum amount of old grimoires that can be claimed per world").define("Max_Count", 1);
+        OLD_GRIMOIRE_PERSISTS = BUILDER.comment("Does the old grimoire stay in inventory after dying").define("Persists", false);
+        OLD_GRIMOIRE_ATTACK_DAMAGE = BUILDER.comment("Attack damage increase in percentage").define("Attack_Damage", 0.10);
+        BUILDER.push("Demon_Slayer");
+        DEMON_SLAYER_ATTACK_DAMAGE = BUILDER.comment("Attack damage of the demon slayer sword").define("Attack_Damage", 10.0);
+        DEMON_SLAYER_ATTACK_SPEED = BUILDER.comment("Attack speed of the demon slayer sword").define("Attack_Speed", 1.0);
+        DEMON_SLAYER_ENTITY_REACH = BUILDER.comment("Entity reach of the demon slayer sword").define("Entity_Reach", 1.0);
+        DEMON_SLAYER_REMOVE_EFFECT_CHANCE = BUILDER.comment("Chance to remove an effect from the wielder or the target in percentage").define("Clear_Effect_Chance", 0.10);
+        BUILDER.pop(); // demon slayer
+
+        BUILDER.pop();
+
         BUILDER.push("Phantom_Thread");
         PHANTOM_THREAD_HEAD = BUILDER.comment("Can phantom thread be applied to head slot items").define("Head", true);
         PHANTOM_THREAD_CHEST = BUILDER.comment("Can phantom thread be applied to chest slot items").define("Chest", true);
@@ -799,7 +826,7 @@ public class CommonConfig {
 
         BUILDER.push("Rogue_Belt");
         ROGUE_BELT_DODGE_DISTANCE = BUILDER.comment("Dodge distance increase in percentage").define("Dodge_Distance", 1.25);
-        ROGUE_BELT_SNEAK_SPEED = BUILDER.comment("Sneak speed increase in percentage").define("Dodge_Distance", 0.50);
+        ROGUE_BELT_SNEAK_SPEED = BUILDER.comment("Sneak speed increase in percentage").define("Sneak_Speed", 0.50);
         BUILDER.pop();
 
         BUILDER.push("Tainted_Mirror");
@@ -1066,6 +1093,11 @@ public class CommonConfig {
 
         BUILDER.push("Cobalt_Shield");
         COBALT_SHIELD_DROP_CHANCE = BUILDER.comment("Cobalt Shield loot chance from simple dungeon in percentage").define("Loot_Chance", 0.10);
+        BUILDER.pop();
+
+        BUILDER.push("Old_Grimoire");
+        OLD_GRIMOIRE_ROLL_CHANCE = BUILDER.comment("Chance to roll an old grimoire in an enchantment table").define("Roll_Chance", 0.001);
+        OLD_GRIMOIRE_LUCK_FACTOR = BUILDER.comment("Percentage chance increase added to the base roll chance per luck attribute").define("Luck_Factor", 0.00025);
         BUILDER.pop();
 
         /*

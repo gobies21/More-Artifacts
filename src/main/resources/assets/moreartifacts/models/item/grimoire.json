@@ -1,0 +1,14 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "moreartifacts:item/old_grimoire"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "moreartifacts:sword_drawn": 1
+      },
+      "model": "moreartifacts:item/old_grimoire_active"
+    }
+  ]
+}

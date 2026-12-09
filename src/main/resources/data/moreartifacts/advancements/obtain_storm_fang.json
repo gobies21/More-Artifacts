@@ -4,7 +4,7 @@
     "icon": {
       "item": "moreartifacts:storm_fang"
     },
-    "title": "Stormy?",
+    "title": "Storm Shocked",
     "description": "Obtain a storm fang from a charged creeper",
     "frame": "goal",
     "show_toast": true,

@@ -108,13 +108,13 @@ public class ManaHudOverlay {
 
         graphics.blit(texture, BAR_X, y, BAR_WIDTH, BAR_HEIGHT, 0, 0, 34, 12, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
-        int sourceWidth = Mth.clamp((int) Math.ceil(FILL_WIDTH * manaPercent), 0, FILL_WIDTH);
+        int width = Mth.clamp((int) Math.ceil(FILL_WIDTH * manaPercent), 0, FILL_WIDTH);
 
-        int fillWidth = Math.round(sourceWidth * SCALE);
+        int fillWidth = Math.round(width * SCALE);
         int fillHeight = Math.round(FILL_HEIGHT * SCALE);
 
-        if (sourceWidth > 0) {
-            graphics.blit(texture, fillX, fillY, fillWidth, fillHeight, FILL_U, FILL_V, sourceWidth, FILL_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        if (width > 0) {
+            graphics.blit(texture, fillX, fillY, fillWidth, fillHeight, FILL_U, FILL_V, width, FILL_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
         }
     }
 }

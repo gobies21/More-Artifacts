@@ -36,8 +36,8 @@ public abstract class GuiMixin {
             method = "renderExperienceBar",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V",
-                    ordinal = 1
+                    target = "Lnet/minecraft/util/profiling/ProfilerFiller;pop()V",
+                    ordinal = 0
             )
     )
     private void renderDodgeOverlay(GuiGraphics graphics, int x, CallbackInfo ci) {

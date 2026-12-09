@@ -23,6 +23,7 @@ public class HeartRenderer {
     private boolean[] visible;
     public static int healthRows;
     public final RandomSource random = RandomSource.create();
+    public static boolean skipRenderHealth = false;
 
     public HeartRenderer(int maxHearts) {
         int max = Math.max(maxHearts, 1);
@@ -107,6 +108,9 @@ public class HeartRenderer {
         }
         Player player = mc.player;
         if (player == null) {
+            return true;
+        }
+        if (skipRenderHealth) {
             return true;
         }
         if (ModLoadedUtil.isFirstAidLoaded()) {

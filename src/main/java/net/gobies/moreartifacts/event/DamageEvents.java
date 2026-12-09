@@ -1,8 +1,10 @@
 package net.gobies.moreartifacts.event;
 
+import net.gobies.moreartifacts.compat.apothecary.ApothecaryCompat;
 import net.gobies.moreartifacts.config.CommonConfig;
 import net.gobies.moreartifacts.compat.spartanweaponry.SpartanWeaponryCompat;
 import net.gobies.moreartifacts.effect.MAStatusEffects;
+import net.gobies.moreartifacts.entity.projectile.DemonicSlashProjectile;
 import net.gobies.moreartifacts.init.MAEffects;
 import net.gobies.moreartifacts.init.MAItems;
 import net.gobies.moreartifacts.init.MAParticles;
@@ -21,11 +23,13 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -144,31 +148,34 @@ public class DamageEvents {
                     int brokenHeartsCount = BrokenHeartSystem.getBrokenHearts(serverPlayer);
 
                     if (brokenHeartsCount > 0) {
-                        generalIncrease += (brokenHeartsCount * (CommonConfig.BROKEN_HEART_DAMAGE_INCREASE.get() - 1));
+                        generalIncrease += Math.min(CommonConfig.BROKEN_HEART_DAMAGE_CAP.get(), (brokenHeartsCount * (CommonConfig.BROKEN_HEART_DAMAGE_INCREASE.get() - 1)));
                     }
                 }
             }
 
             int dragonClawCount = CurioHandler.getCurioCount(player, MAItems.EnderDragonClaw.get());
-            if (LuckHelper.roll(player, CommonConfig.ENDER_DRAGON_CLAW_CHANCE.get(), CommonConfig.ENDER_DRAGON_CLAW_LUCK_FACTOR.get())) {
-                for (int i = 0; i < dragonClawCount; i++) {
+            if (dragonClawCount > 0) {
+                if (LuckHelper.roll(player, (CommonConfig.ENDER_DRAGON_CLAW_CHANCE.get() * dragonClawCount), CommonConfig.ENDER_DRAGON_CLAW_LUCK_FACTOR.get())) {
                     float randomPitch = 1.3f + random.nextFloat() * 0.2f;
                     player.level().playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_HURT, SoundSource.PLAYERS, 0.6f, randomPitch);
-                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.EnderDragonClaw.get(), CommonConfig.ENDER_DRAGON_CLAW_DAMAGE.get());
+                    if (target.level() instanceof ServerLevel serverLevel) {
+                        serverLevel.sendParticles(MAParticles.CLAW_CRITICAL_HIT.get(), target.getX(), target.getY(0.75), target.getZ(), 18, 0.4, 0.4, 0.4, 0.4);
+                    }
+                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.EnderDragonClaw.get(), CommonConfig.ENDER_DRAGON_CLAW_DAMAGE.get() * dragonClawCount);
                 }
             }
 
             int luckyRingCount = CurioHandler.getCurioCount(player, MAItems.LuckyEmeraldRing.get());
-            for (int i = 0; i < luckyRingCount; i++) {
+            if (luckyRingCount > 0) {
                 if (target.getMobType() == MobType.ILLAGER) {
-                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.LuckyEmeraldRing.get(), CommonConfig.EMERALD_RING_DAMAGE.get());
+                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.LuckyEmeraldRing.get(), CommonConfig.EMERALD_RING_DAMAGE.get() * luckyRingCount);
                 }
             }
 
             int venomStoneCount = CurioHandler.getCurioCount(player, MAItems.VenomStone.get());
-            for (int i = 0; i < venomStoneCount; i++) {
+            if (venomStoneCount > 0) {
                 if (target.hasEffect(MobEffects.POISON) || target.hasEffect(MAEffects.Virulent.get())) {
-                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.VenomStone.get(), CommonConfig.VENOM_STONE_DAMAGE.get());
+                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.VenomStone.get(), CommonConfig.VENOM_STONE_DAMAGE.get() * venomStoneCount);
                     MobEffectInstance poisonEffect = target.getEffect(MobEffects.POISON);
                     if (poisonEffect != null) {
                         int poisonDuration = poisonEffect.getDuration();
@@ -188,9 +195,9 @@ public class DamageEvents {
             }
 
             int decayStoneCount = CurioHandler.getCurioCount(player, MAItems.DecayStone.get());
-            for (int i = 0; i < decayStoneCount; i++) {
+            if (decayStoneCount > 0) {
                 if (target.hasEffect(MobEffects.WITHER)) {
-                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.DecayStone.get(), CommonConfig.DECAY_STONE_DAMAGE.get());
+                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.DecayStone.get(), CommonConfig.DECAY_STONE_DAMAGE.get() * decayStoneCount);
                     long currentTime = player.level().getGameTime();
                     Long lastHealTime = lastHealTimeMap.get(player.getUUID());
                     if (lastHealTime == null || currentTime - lastHealTime > 20) {
@@ -207,9 +214,9 @@ public class DamageEvents {
             }
 
             int fireStoneCount = CurioHandler.getCurioCount(player, MAItems.FireStone.get());
-            for (int i = 0; i < fireStoneCount; i++) {
+            if (fireStoneCount  > 0) {
                 if (target.isOnFire()) {
-                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.FireStone.get(), CommonConfig.FIRE_STONE_DAMAGE.get());
+                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.FireStone.get(), CommonConfig.FIRE_STONE_DAMAGE.get() * fireStoneCount);
                 }
 
                 double fireChance = CommonConfig.FIRE_STONE_CHANCE.get() * fireStoneCount;
@@ -219,9 +226,9 @@ public class DamageEvents {
             }
 
             int iceStoneCount = CurioHandler.getCurioCount(player, MAItems.IceStone.get());
-            for (int i = 0; i < iceStoneCount; i++) {
+            if (iceStoneCount > 0) {
                 if (target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || target.isFreezing()) {
-                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.IceStone.get(), CommonConfig.ICE_STONE_DAMAGE.get());
+                    generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.IceStone.get(), CommonConfig.ICE_STONE_DAMAGE.get() * iceStoneCount);
                 }
 
                 double iceChance = CommonConfig.ICE_STONE_CHANCE.get() * iceStoneCount;
@@ -233,34 +240,34 @@ public class DamageEvents {
 
             if (event.getSource().is(DamageTypes.ARROW) || SpartanWeaponryCompat.isArmorPiercingBolt(event.getSource())) {
                 int magicQuiverCount = CurioHandler.getCurioCount(player, MAItems.MagicQuiver.get());
-                for (int i = 0; i < magicQuiverCount; i++) {
+                if (magicQuiverCount > 0) {
                     if (!ModLoadedUtil.isApothecaryLoaded()) {
-                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.MagicQuiver.get(), CommonConfig.MAGIC_QUIVER_DAMAGE.get());
+                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.MagicQuiver.get(), CommonConfig.MAGIC_QUIVER_DAMAGE.get() * magicQuiverCount);
                     }
                 }
 
                 int envenomedQuiverCount = CurioHandler.getCurioCount(player, MAItems.EnvenomedQuiver.get());
-                for (int i = 0; i < envenomedQuiverCount; i++) {
+                if (envenomedQuiverCount > 0) {
                     if (!ModLoadedUtil.isApothecaryLoaded()) {
-                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.EnvenomedQuiver.get(), CommonConfig.ENVENOMED_QUIVER_DAMAGE.get());
+                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.EnvenomedQuiver.get(), CommonConfig.ENVENOMED_QUIVER_DAMAGE.get() * envenomedQuiverCount);
                     }
                     target.addEffect(new MobEffectInstance(MobEffects.POISON, 20 * CommonConfig.ENVENOMED_QUIVER_POISON_DURATION.get(), CommonConfig.ENVENOMED_QUIVER_POISON_LEVEL.get()));
                     target.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * CommonConfig.ENVENOMED_QUIVER_WITHER_DURATION.get(), CommonConfig.ENVENOMED_QUIVER_WITHER_LEVEL.get()));
                 }
 
                 int moltenQuiverCount = CurioHandler.getCurioCount(player, MAItems.MoltenQuiver.get());
-                for (int i = 0; i < moltenQuiverCount; i++) {
+                if (moltenQuiverCount > 0) {
                     if (!ModLoadedUtil.isApothecaryLoaded()) {
-                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.MoltenQuiver.get(), CommonConfig.MOLTEN_QUIVER_DAMAGE.get());
+                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.MoltenQuiver.get(), CommonConfig.MOLTEN_QUIVER_DAMAGE.get() * moltenQuiverCount);
                     }
                     if (target.isOnFire()) {
-                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.MoltenQuiver.get(), CommonConfig.MOLTEN_QUIVER_ONFIRE_DAMAGE.get());
+                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.MoltenQuiver.get(), CommonConfig.MOLTEN_QUIVER_ONFIRE_DAMAGE.get() * moltenQuiverCount);
                     }
                 }
                 int frozenQuiverCount = CurioHandler.getCurioCount(player, MAItems.FrozenQuiver.get());
-                for (int i = 0; i < frozenQuiverCount; i++) {
+                if (frozenQuiverCount > 0) {
                     if (!ModLoadedUtil.isApothecaryLoaded()) {
-                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.FrozenQuiver.get(), CommonConfig.FROZEN_QUIVER_DAMAGE.get());
+                        generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.FrozenQuiver.get(), CommonConfig.FROZEN_QUIVER_DAMAGE.get() * frozenQuiverCount);
                     }
                     float frozenDamage = event.getAmount();
                     int roundedFreeze = Math.round(frozenDamage);
@@ -271,9 +278,9 @@ public class DamageEvents {
                 }
             } else if (source.is(DamageTypes.PLAYER_ATTACK)) {
                 int frostGauntletCount = CurioHandler.getCurioCount(player, MAItems.FrostGauntlet.get());
-                for (int i = 0; i < frostGauntletCount; i++) {
+                if (frostGauntletCount > 0) {
                     int frozenTicks = target.getTicksFrozen();
-                    target.setTicksFrozen((frozenTicks + 80));
+                    target.setTicksFrozen((frozenTicks + (80 * frostGauntletCount)));
                 }
             }
 
@@ -282,10 +289,10 @@ public class DamageEvents {
             }
 
             int rubyRingCount = CurioHandler.getCurioCount(player, MAItems.RubyRing.get());
-            for (int i = 0; i < rubyRingCount; i++) {
+            if (rubyRingCount > 0) {
                 float maxHealth = player.getMaxHealth();
                 float additionalDamagePercentage = 1.0F;
-                double configDamageIncrease = CommonConfig.RUBY_RING_DAMAGE_INCREASE.get();
+                double damageIncrease = CommonConfig.RUBY_RING_DAMAGE_INCREASE.get();
                 double healthThreshold = CommonConfig.RUBY_RING_HEALTH_THRESHOLD.get();
                 double healthThresholdCap = CommonConfig.RUBY_RING_HEALTH_CAP.get(); // Get the max threshold count from config
 
@@ -295,9 +302,9 @@ public class DamageEvents {
                 thresholdCount = Math.min(thresholdCount, maxAllowedThresholds);
 
                 for (int h = 0; h < thresholdCount; h++) {
-                    additionalDamagePercentage += (float) configDamageIncrease;
+                    additionalDamagePercentage += (float) damageIncrease;
                 }
-                generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.RubyRing.get(), additionalDamagePercentage);
+                generalIncrease += DamageCalculator.getDamageIncrease(player, MAItems.RubyRing.get(), additionalDamagePercentage * rubyRingCount);
             }
 
             generalIncrease = Math.min(generalIncrease, CommonConfig.MAX_DAMAGE_INCREASE.get());
@@ -332,12 +339,45 @@ public class DamageEvents {
     public static void onLivingDamage(LivingDamageEvent event) {
         if (event.isCanceled()) return;
         LivingEntity target = event.getEntity();
-        if (!(event.getSource().getDirectEntity() instanceof Player player)) {
-            return;
+        boolean hasDemonSlayer = event.getSource().getEntity() instanceof LivingEntity attacker && attacker.getMainHandItem().is(MAItems.DemonSlayer.get());
+        boolean isDemonicSlash = event.getSource().getDirectEntity() instanceof DemonicSlashProjectile;
+        if (hasDemonSlayer || isDemonicSlash) {
+            float bonus = 1.0F;
+
+            if (!ModLoadedUtil.isApothecaryLoaded()) {
+                if (target.hasEffect(MobEffects.DAMAGE_RESISTANCE)) {
+                    int level = Objects.requireNonNull(target.getEffect(MobEffects.DAMAGE_RESISTANCE)).getAmplifier() + 1;
+                    bonus += level * 0.05F;
+                }
+            } else {
+                Attribute damageResistance = ApothecaryCompat.damageResistance();
+                if (damageResistance != null && target.getAttributes().hasAttribute(damageResistance)) {
+                    double extraResistance = target.getAttributeValue(damageResistance) - damageResistance.getDefaultValue();
+                    if (extraResistance > 0) {
+                        bonus += (float) (extraResistance * 0.25);
+                    }
+                }
+            }
+
+            int prot = EnchantmentHelper.getDamageProtection(target.getArmorSlots(), event.getSource());
+            if (prot > 0) {
+                bonus += prot * 0.016F;
+            }
+
+            float targetMana = ManaUtil.getMana(target);
+            float manaDamageBonus = 0.0F;
+            if (targetMana <= 0.0F) {
+                manaDamageBonus = 5.0F;
+            } else if (targetMana <= 100.0F) {
+                manaDamageBonus = 2.5F;
+            } else if (targetMana <= 300.0F) {
+                manaDamageBonus = 1.0F;
+            }
+
+            event.setAmount((event.getAmount() + manaDamageBonus) * bonus);
         }
-        if (!event.getSource().is(DamageTypes.PLAYER_ATTACK)) {
-            return;
-        }
+        if (!event.getSource().is(DamageTypes.PLAYER_ATTACK)) return;
+        if (!(event.getSource().getDirectEntity() instanceof Player player)) return;
         if (MAUtils.bleedImmune(target)) return;
         UUID targetId = target.getUUID();
 

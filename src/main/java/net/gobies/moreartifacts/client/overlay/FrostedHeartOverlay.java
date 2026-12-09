@@ -46,9 +46,16 @@ public class FrostedHeartOverlay {
         }
 
         boolean lowHealth = player.getHealth() <= player.getMaxHealth() / 2 || player.getHealth() <= ((player.getMaxHealth() / 2) + (BrokenHeartSystem.getBrokenHearts(player) * 2));
+
+        if (!lowHealth) {
+            lastHealth = -1;
+            blinkTime = 0;
+            return;
+        }
+
         boolean hasFrostedShield = CurioHandler.isCurioEquipped(player, MAItems.FrostedShield.get()) || ShieldHandler.isShieldEquipped(player, MAItems.FrostedShield.get());
 
-        if (!lowHealth || !hasFrostedShield) {
+        if (!hasFrostedShield) {
             lastHealth = -1;
             blinkTime = 0;
             return;

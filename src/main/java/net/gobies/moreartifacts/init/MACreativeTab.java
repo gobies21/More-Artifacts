@@ -2,8 +2,6 @@ package net.gobies.moreartifacts.init;
 
 import net.gobies.moreartifacts.MoreArtifacts;
 import net.gobies.moreartifacts.config.CommonConfig;
-import net.gobies.moreartifacts.item.artifacts.DragonEyeItem;
-import net.gobies.moreartifacts.util.ModLoadedUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -27,14 +25,14 @@ public class MACreativeTab {
                         .icon(() -> new ItemStack(MAItems.MelodyPlushie.get()))
                         .title(Component.translatable("creativetab.moreartifacts_tab"))
                         .displayItems((parameters, output) -> {
-                            MAItems.ARTIFACTS.getEntries().forEach(itemObject -> {
+                            MAItems.ITEMS.getEntries().forEach(itemObject -> {
                                 var item = itemObject.get();
-                                if (!CommonConfig.isItemDisabled(item)) {
+                                if (item != MAItems.DemonSlayer.get() && !CommonConfig.isItemDisabled(item)) {
                                     output.accept(item);
                                 }
                             });
                             /*
-                            if (ModLoadedUtil.isIceandFireLoaded()) {
+                            if (ModLoadedUtil.isIceandFire2Loaded()) {
                                 output.accept(DragonEyeItem.createFireDragonEye());
                                 output.accept(DragonEyeItem.createIceDragonEye());
                                 output.accept(DragonEyeItem.createLightningDragonEye());

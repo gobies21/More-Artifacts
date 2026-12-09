@@ -11,6 +11,8 @@ import net.gobies.moreartifacts.util.CurioHandler;
 import net.gobies.moreartifacts.util.ModLoadedUtil;
 import net.gobies.moreartifacts.util.SoulUtil;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
@@ -23,19 +25,19 @@ public class SpellbooksCompat {
         MinecraftForge.EVENT_BUS.register(new SpellbooksCompat());
     }
 
-    public static float getMana(Player player) {
-        return MagicData.getPlayerMagicData(player).getMana();
+    public static float getMana(LivingEntity livingEntity) {
+        return MagicData.getPlayerMagicData(livingEntity).getMana();
     }
 
-    public static void setMana(Player player, float amount) {
-        MagicData.getPlayerMagicData(player).setMana(amount);
+    public static void setMana(LivingEntity livingEntity, float amount) {
+        MagicData.getPlayerMagicData(livingEntity).setMana(amount);
     }
 
-    public static float getMaxMana(Player player) {
+    public static float getMaxMana(LivingEntity livingEntity) {
         var maxMana = ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation("irons_spellbooks", "max_mana"));
 
-        if (maxMana != null && player.getAttribute(maxMana) != null) {
-            return (float) player.getAttributeValue(maxMana);
+        if (maxMana != null && livingEntity.getAttribute(maxMana) != null) {
+            return (float) livingEntity.getAttributeValue(maxMana);
         }
         return 0;
     }
@@ -70,5 +72,9 @@ public class SpellbooksCompat {
                 SoulUtil.applySinful(player, 210, 2);
             }
         }
+    }
+
+    public static Attribute maxMana() {
+        return ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation("irons_spellbooks", "max_mana"));
     }
 }

@@ -142,18 +142,20 @@ public class MALootTables {
 
     @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (CommonConfig.isItemDisabled(MAItems.IceCrystal.get())) return;
-        Player player = event.getPlayer();
-        if (player.isCreative()) return;
+        if (CommonConfig.ENABLE_LOOT_TABLES.get()) {
+            if (CommonConfig.isItemDisabled(MAItems.IceCrystal.get())) return;
+            Player player = event.getPlayer();
+            if (player.isCreative()) return;
 
-        BlockState state = event.getState();
-        if (state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE)) {
-            LevelAccessor level = event.getLevel();
-            if (!level.isClientSide() && level instanceof Level serverLevel) {
-                BlockPos pos = event.getPos();
+            BlockState state = event.getState();
+            if (state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE)) {
+                LevelAccessor level = event.getLevel();
+                if (!level.isClientSide() && level instanceof Level serverLevel) {
+                    BlockPos pos = event.getPos();
 
-                if (LuckHelper.roll(player, 0.001, 0.001)) {
-                    Block.popResource(serverLevel, pos, new ItemStack(MAItems.IceCrystal.get()));
+                    if (LuckHelper.roll(player, 0.001, 0.001)) {
+                        Block.popResource(serverLevel, pos, new ItemStack(MAItems.IceCrystal.get()));
+                    }
                 }
             }
         }
@@ -161,77 +163,81 @@ public class MALootTables {
 
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof Creeper creeper)) return;
-        if (!creeper.isPowered()) return;
-        Entity source = event.getSource().getEntity();
-        if (!(source instanceof Player player)) return;
+        if (CommonConfig.ENABLE_LOOT_TABLES.get()) {
+            if (!(event.getEntity() instanceof Creeper creeper)) return;
+            if (!creeper.isPowered()) return;
+            Entity source = event.getSource().getEntity();
+            if (!(source instanceof Player player)) return;
 
-        double chance = CommonConfig.STORM_FANG_DROP_CHANCE.get();
+            double chance = CommonConfig.STORM_FANG_DROP_CHANCE.get();
 
-        int looting = EnchantmentHelper.getEnchantmentLevel(Enchantments.MOB_LOOTING, player);
+            int looting = EnchantmentHelper.getEnchantmentLevel(Enchantments.MOB_LOOTING, player);
 
-        chance += looting * lootingValue;
+            chance += looting * lootingValue;
 
-        if (LuckHelper.roll(player, chance, 0.01)) {
-            event.getDrops().add(new ItemEntity(creeper.level(), creeper.getX(), creeper.getY(), creeper.getZ(), new ItemStack(MAItems.StormFang.get())));
+            if (LuckHelper.roll(player, chance, 0.01)) {
+                event.getDrops().add(new ItemEntity(creeper.level(), creeper.getX(), creeper.getY(), creeper.getZ(), new ItemStack(MAItems.StormFang.get())));
+            }
         }
     }
 
     @SubscribeEvent
     public static void onTrade(VillagerTradesEvent event) {
-        if (!CommonConfig.isItemDisabled(MAItems.MagicQuiver.get())) {
-            if (event.getType().equals(VillagerProfession.FLETCHER)) {
-                List<VillagerTrades.ItemListing> trades = event.getTrades().get(3);
+        if (CommonConfig.ENABLE_LOOT_TABLES.get()) {
+            if (!CommonConfig.isItemDisabled(MAItems.MagicQuiver.get())) {
+                if (event.getType().equals(VillagerProfession.FLETCHER)) {
+                    List<VillagerTrades.ItemListing> trades = event.getTrades().get(3);
 
-                trades.add((entity, random) -> {
-                    if (random.nextFloat() < CommonConfig.MAGIC_QUIVER_TRADE_CHANCE.get()) {
-                        return new MerchantOffer(
-                                new ItemStack(Items.EMERALD, 24),
-                                new ItemStack(MAItems.MagicQuiver.get(), 1),
-                                1,
-                                10,
-                                0.05f
-                        );
-                    }
-                    return null;
-                });
+                    trades.add((entity, random) -> {
+                        if (random.nextFloat() < CommonConfig.MAGIC_QUIVER_TRADE_CHANCE.get()) {
+                            return new MerchantOffer(
+                                    new ItemStack(Items.EMERALD, 24),
+                                    new ItemStack(MAItems.MagicQuiver.get(), 1),
+                                    1,
+                                    10,
+                                    0.05f
+                            );
+                        }
+                        return null;
+                    });
+                }
             }
-        }
-        if (!CommonConfig.isItemDisabled(MAItems.HolyMantle.get())) {
-            if (event.getType().equals(VillagerProfession.CLERIC)) {
-                List<VillagerTrades.ItemListing> trades = event.getTrades().get(5);
+            if (!CommonConfig.isItemDisabled(MAItems.HolyMantle.get())) {
+                if (event.getType().equals(VillagerProfession.CLERIC)) {
+                    List<VillagerTrades.ItemListing> trades = event.getTrades().get(5);
 
-                trades.add((entity, random) -> {
-                    if (random.nextFloat() < CommonConfig.HOLY_MANTLE_TRADE_CHANCE.get()) {
-                        return new MerchantOffer(
-                                new ItemStack(Items.EMERALD, 64),
-                                new ItemStack(MAItems.ShadowDust.get(), 5),
-                                new ItemStack(MAItems.HolyMantle.get(), 1),
-                                1,
-                                50,
-                                0.05f
-                        );
-                    }
-                    return null;
-                });
+                    trades.add((entity, random) -> {
+                        if (random.nextFloat() < CommonConfig.HOLY_MANTLE_TRADE_CHANCE.get()) {
+                            return new MerchantOffer(
+                                    new ItemStack(Items.EMERALD, 64),
+                                    new ItemStack(MAItems.ShadowDust.get(), 5),
+                                    new ItemStack(MAItems.HolyMantle.get(), 1),
+                                    1,
+                                    50,
+                                    0.05f
+                            );
+                        }
+                        return null;
+                    });
+                }
             }
-        }
-        if (!CommonConfig.isItemDisabled(MAItems.StealthManual.get())) {
-            if (event.getType().equals(VillagerProfession.CARTOGRAPHER)) {
-                List<VillagerTrades.ItemListing> trades = event.getTrades().get(5);
+            if (!CommonConfig.isItemDisabled(MAItems.StealthManual.get())) {
+                if (event.getType().equals(VillagerProfession.CARTOGRAPHER)) {
+                    List<VillagerTrades.ItemListing> trades = event.getTrades().get(5);
 
-                trades.add((entity, random) -> {
-                    if (random.nextFloat() < CommonConfig.STEALTH_MANUAL_TRADE_CHANCE.get()) {
-                        return new MerchantOffer(
-                                new ItemStack(Items.EMERALD, 30),
-                                new ItemStack(MAItems.StealthManual.get(), 1),
-                                1,
-                                25,
-                                0.25f
-                        );
-                    }
-                    return null;
-                });
+                    trades.add((entity, random) -> {
+                        if (random.nextFloat() < CommonConfig.STEALTH_MANUAL_TRADE_CHANCE.get()) {
+                            return new MerchantOffer(
+                                    new ItemStack(Items.EMERALD, 30),
+                                    new ItemStack(MAItems.StealthManual.get(), 1),
+                                    1,
+                                    25,
+                                    0.25f
+                            );
+                        }
+                        return null;
+                    });
+                }
             }
         }
     }

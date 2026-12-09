@@ -1,0 +1,27 @@
+{
+  "parent": "moreartifacts:root",
+  "display": {
+    "icon": {
+      "item": "moreartifacts:grimoire"
+    },
+    "title": "Five Leaf Clover",
+    "description": "Get chosen by the old grimoire in an enchantment table",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "cursed_enchant": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "cursed_enchant"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}

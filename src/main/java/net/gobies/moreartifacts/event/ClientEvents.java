@@ -2,6 +2,7 @@ package net.gobies.moreartifacts.event;
 
 import net.gobies.moreartifacts.MoreArtifacts;
 import net.gobies.moreartifacts.client.overlay.*;
+import net.gobies.moreartifacts.client.renderer.gui.HeartRenderer;
 import net.gobies.moreartifacts.config.CommonConfig;
 import net.gobies.moreartifacts.init.MAItems;
 import net.gobies.moreartifacts.init.MAParticles;
@@ -14,12 +15,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
@@ -30,6 +29,7 @@ public class ClientEvents {
     @SubscribeEvent
     public static void registerParticleFactories(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(MAParticles.BLOOD.get(), BloodParticle.Factory::new);
+        event.registerSpriteSet(MAParticles.CLAW_CRITICAL_HIT.get(), ClawCritParticle.Factory::new);
         event.registerSpriteSet(MAParticles.ANNIHILATION_SLASH.get(), AnnihilationSlashParticle.Factory::new);
         event.registerSpriteSet(MAParticles.MANA_SHIELD_DAMAGE.get(), ManaShieldDamageParticle.Factory::new);
         event.registerSpriteSet(MAParticles.MANA_SHIELD_BREAK.get(), ManaShieldBreakParticle.Factory::new);
@@ -129,6 +129,24 @@ public class ClientEvents {
         }
     };
 
+    public static final KeyMapping SUMMON_SWORD_KEY = new KeyMapping("key.moreartifacts.summon_sword", GLFW.GLFW_KEY_V, "key.moreartifacts.category") {
+        private boolean isDownOld = false;
+
+        @SuppressWarnings("InstantiationOfUtilityClass")
+        @Override
+        public void setDown(boolean isDown) {
+            super.setDown(isDown);
+            Player player = Minecraft.getInstance().player;
+            if (player == null) return;
+
+            if (isDown && !isDownOld) {
+                PacketHandler.sendToServer(new SummonSwordBindMessage());
+                MAUtils.logDebug("Summon Sword key pressed; packet sent");
+            }
+            isDownOld = isDown;
+        }
+    };
+
 
     public static final KeyMapping DODGE_KEY = new KeyMapping("key.moreartifacts.dodge", GLFW.GLFW_KEY_LEFT_ALT, "key.moreartifacts.category");
 
@@ -139,6 +157,7 @@ public class ClientEvents {
         event.register(SOUL_PASSIVE_KEY);
         event.register(SOUL_ACTIVE_KEY);
         event.register(STORM_SHOCK_KEY);
+        event.register(SUMMON_SWORD_KEY);
         event.register(DODGE_KEY);
     }
 
@@ -153,6 +172,7 @@ public class ClientEvents {
                 SOUL_PASSIVE_KEY.consumeClick();
                 SOUL_ACTIVE_KEY.consumeClick();
                 STORM_SHOCK_KEY.consumeClick();
+                SUMMON_SWORD_KEY.consumeClick();
                 DODGE_KEY.consumeClick();
             }
         }
@@ -163,6 +183,13 @@ public class ClientEvents {
         @SubscribeEvent
         public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
             SoulSyncPacket.SoulClientData.clearAll();
+        }
+
+        @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+        public static void onRenderGuiOverlayPre(RenderGuiOverlayEvent.Pre event) {
+            if (event.getOverlay().id().equals(VanillaGuiOverlay.PLAYER_HEALTH.id())) {
+                HeartRenderer.skipRenderHealth = event.isCanceled();
+            }
         }
     }
 

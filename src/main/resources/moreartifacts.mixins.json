@@ -3,15 +3,24 @@
   "package": "net.gobies.moreartifacts.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "moreartifacts.mixins.refmap.json",
+  "plugin": "net.gobies.moreartifacts.MAMixinPlugin",
   "mixins": [
+    "AbstractContainerMenuMixin",
     "ArrowItemMixin",
     "CreeperAccessor",
     "EnchantmentHelperMixin",
+    "EnchantmentMenuAccessor",
+    "EnchantmentMenuMixin",
+    "EntityMixin",
+    "HopperBlockEntityMixin",
     "LivingEntityMixin",
     "PlayerMixin",
+    "SlotMixin",
     "VibrationSystemListenerMixin",
+    "easymagic.ModEnchantmentMenuMixin",
     "enhancedvisuals.ExplosionHandlerMixin",
     "mobends.LayerCustomBipedArmorMixin",
+    "mobends.SwordTrailMixin",
     "neat.HealthBarRendererMixin",
     "potionrings2.PotionRingItemMixin",
     "spartanweaponry.BoltItemMixin",
@@ -23,8 +32,10 @@
   },
   "minVersion": "0.8",
   "client": [
+    "EnchantmentScreenMixin",
     "GuiMixin",
     "HumanoidArmorLayerMixin",
+    "easymagic.ModEnchantmentScreenMixin",
     "forge.ForgeGuiMixin"
   ]
 }

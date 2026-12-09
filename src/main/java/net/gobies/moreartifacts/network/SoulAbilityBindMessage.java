@@ -77,7 +77,7 @@ public class SoulAbilityBindMessage {
                 if (!WrathHandler.annihilation.containsKey(player.getUUID())) {
                     MobEffectInstance sinful = player.getEffect(MAEffects.Sinful.get());
                     if (sinful == null) {
-                        player.displayClientMessage(Component.literal("§cYou need sinful to trigger annihilation"), true);
+                        player.displayClientMessage(Component.translatable("client.moreartifacts.annihilation").withStyle(ChatFormatting.RED), true);
                         return;
                     }
 

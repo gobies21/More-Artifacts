@@ -22,6 +22,7 @@ public class ColdSweatCompat {
         if (!(event.getEntity() instanceof Player player)) return;
         boolean coldImmune = SoulUtil.hasSoul(player, SoulType.ENVY);
         boolean heatImmune = SoulUtil.hasSoul(player, SoulType.WRATH);
+        if (event.getTrait().isForWorld()) return;
 
         ItemStack stack = CurioHandler.getEquippedCurio(player, MAItems.DragonEye.get());
         if (!stack.isEmpty()) {
@@ -37,10 +38,12 @@ public class ColdSweatCompat {
         double temperature = event.getTemperature();
         if (coldImmune && temperature < 0.0) {
             event.setTemperature(0.0);
+            event.setFunction(temp -> 0.0);
         }
 
         if (heatImmune && temperature > 0.0) {
             event.setTemperature(0.0);
+            event.setFunction(temp -> 0.0);
         }
     }
 }

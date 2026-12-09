@@ -53,6 +53,7 @@ public class MoreArtifacts {
         MAEffects.register(modBus);
         MAParticles.register(modBus);
         MASounds.register(modBus);
+        MAEntities.register(modBus);
         MACreativeTab.register(modBus);
         MARecipes.register(modBus);
         MAEvents.register();

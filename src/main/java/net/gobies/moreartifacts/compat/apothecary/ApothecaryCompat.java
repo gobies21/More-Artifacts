@@ -130,4 +130,8 @@ public class ApothecaryCompat {
     public static MobEffect shocked() {
         return ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation("apothecary", "shocked"));
     }
+
+    public static MobEffect vulnerability() {
+        return ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation("apothecary", "vulnerable"));
+    }
 }

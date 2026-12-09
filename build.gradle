@@ -116,14 +116,15 @@ dependencies {
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"))
     compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"))
     runtimeOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}"))
-    implementation fg.deobf("curse.maven:apothecary-potion-expansion-1278100:8994711")
+    implementation fg.deobf("curse.maven:apothecary-potion-expansion-1278100:9800087")
     //compileOnly(fg.deobf("curse.maven:apothecary-potion-expansion-1278100:8548863"))
     runtimeOnly(fg.deobf("curse.maven:just-enough-resources-jer-240630:5057220"))
 
     implementation fg.deobf("curse.maven:spartan-weaponry-278141:5597663")
 
-    runtimeOnly(implementation fg.deobf("curse.maven:neat-238372:5838485"))
-    runtimeOnly(implementation fg.deobf("curse.maven:blessfulled-1182590:6624691"))
+    implementation(fg.deobf("curse.maven:neat-238372:5838485"))
+    runtimeOnly(fg.deobf("curse.maven:blessfulled-1182590:6624691"))
+    runtimeOnly(fg.deobf("curse.maven:blessfulled-damage-accuracy-fix-1704472:8931262"))
 
 
     implementation fg.deobf("curse.maven:enhancedvisuals-255389:6192498")
@@ -167,6 +168,10 @@ dependencies {
     implementation fg.deobf("curse.maven:caelus-308989:5281700")
     //implementation fg.deobf("curse.maven:peak-stamina-1412640:8976324")
     implementation fg.deobf("curse.maven:reforgeable-1627783:9350934")
+
+    implementation fg.deobf("curse.maven:easy-magic-456239:4658750")
+    //compileOnly(fg.deobf("curse.maven:easy-magic-456239:4658750"))
+    implementation fg.deobf("curse.maven:puzzles-lib-495476:9130247")
 }
 
 mixin {

@@ -93,13 +93,14 @@ public class EnvyHandler extends SoulUtil {
         if (!isConverted) {
             if (livingEntity instanceof Player player && !source.is(DamageTypes.MAGIC)) {
                 if (source.getDirectEntity() != player) return;
+                if (CurioHandler.isCurioEquipped(player, MAItems.Grimoire.get())) return;
                 float amount = event.getAmount();
 
                 float ringConversionRate = 0f;
                 float soulConversionRate = 0f;
 
                 int envyRingCount = CurioHandler.getCurioCount(player, MAItems.EnvyRing.get());
-                if (LuckHelper.roll(player, 0.25 * envyRingCount, 0.025)) {
+                if (LuckHelper.roll(player, (0.25 * envyRingCount), 0.025)) {
                     ringConversionRate = 1.0f;
                 }
 
@@ -241,16 +242,21 @@ public class EnvyHandler extends SoulUtil {
 
         if (apothecaryCompat) {
             double magicShielding = player.getAttributeValue(ApothecaryCompat.magicShielding());
-            double magicShieldDefense = 0.25D;
+            double magicShieldDefense = 0.25;
             if (spellbooksCompat) {
-                magicShieldDefense = 0.5D;
+                magicShieldDefense = 0.5;
             }
-            if (magicShielding != 0.0D) {
+            if (magicShielding != 0.0) {
                 damageMultiplier -= (float) (Math.min(magicShielding * magicShieldDefense, 20.0D));
             }
         }
+        float cap = 2.0f;
 
-        damageMultiplier = Math.max(damageMultiplier, 2.0f); // Multiplier cap
+        if (spellbooksCompat) {
+            cap = 4.0f;
+        }
+
+        damageMultiplier = Math.max(damageMultiplier, cap); // Multiplier cap
 
         if (currentMana >= 0) {
             float diminishingFactor = CommonConfig.ENVY_MANA_SHIELD_DIMINISHING_FACTOR.get().floatValue();
